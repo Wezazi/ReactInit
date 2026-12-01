@@ -55,6 +55,9 @@ try:
     delete = Path(path) / "src" / "App.css" 
     delete.unlink() #removes file
     
+    file = Path(path) / "src" / "index.css" 
+    file.write_text("")
+    
     folders = [
         "src/Components",
         "src/Components/Home",
@@ -87,13 +90,13 @@ try:
                 function %s(){
                     return(
                         <>
-                            
+                            <h2>Hello, this is the %s page</h2>
                         </>
                     )
                 }
 
                 export default %s;
-            """ % (name, name, name)
+            """ % (name, name, name, name)
             
             file = Path(path) / file
             file.write_text(content, encoding="utf-8")
@@ -190,4 +193,7 @@ except Exception as e:
     exit()
 
 
+print("\nScript ran successfully")
+print("If you delete your project, you won't be able to run this script in the same folder again") #Not sure why this happens though, it just fails silently
 
+print(f"\nIn the terminal, type cd {project_name} and then npm run dev")
