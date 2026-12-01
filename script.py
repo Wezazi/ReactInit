@@ -1,0 +1,139 @@
+import subprocess
+from pathlib import Path
+
+project_name = input("enter project name: ").lower()
+command = f"npm create vite@latest {project_name} -- --template react --eslint --no-devtools  --no-immediate --no-interactive" #if you don't want to use powershell.exe, you must replace npm with npm.cmd and use the .split() method
+
+try:
+    #creates the project
+    create_project = subprocess.run(
+        ["powershell.exe", "-Command", command],
+        capture_output=True,
+        text=True,
+        check=True
+    )
+    
+    #runs npm install
+    command = "npm install"
+    navigate = subprocess.run(
+        ["powershell.exe", "-Command", command],
+        capture_output=True,
+        text=True,
+        check=True,
+        cwd=project_name
+    )
+    
+    #installs react router
+    command = "npm install react-router-dom"
+    install_router = subprocess.run(
+        ["powershell.exe", "-Command", command],
+        capture_output=True,
+        text=True,
+        check=True,
+        cwd=project_name
+    )
+    
+    command = "(Get-Location).Path"
+    absolute_path = subprocess.run(
+        ["powershell.exe", "-Command", command],
+        capture_output=True,
+        text=True,
+        check=True,
+        cwd=project_name
+    )
+    
+except Exception as e:
+    print(f"\nAn unexpected error occurred: {e}")
+    exit()
+
+
+path = absolute_path.stdout.strip()
+
+
+try:
+    #https://docs.python.org/3/library/pathlib.html
+    delete = Path(path) / "src" / "App.css" 
+    delete.unlink() #removes file
+    
+    folders = [
+        "src/Components",
+        "src/Components/Home",
+        "src/Components/About",
+        "src/Pages",   
+    ]
+    
+    for folder in folders:
+        folder = Path(path) / folder
+        folder.mkdir(parents=True, exist_ok=True)
+    
+    
+    files = [
+        "src/Components/Home/Home.css",
+        "src/Components/About/About.css",
+        "src/Components/Home/Home.jsx",
+        "src/Components/About/About.jsx"
+    ]
+    
+    for file in files:
+        
+        substring = file.rsplit("/", 1)[1]
+        name = substring.split(".")[0]
+        if ".jsx" in substring:
+            
+            #using f interprets return as python code so i will use string placeholders instead
+            content = """
+                import "./%s.css"
+
+                function %s(){
+                    return(
+                        <>
+                            
+                        </>
+                    )
+                }
+
+                export default %s;
+            """ % (name, name, name)
+            
+            file = Path(path) / file
+            file.write_text(content, encoding="utf-8")
+            
+        else:
+            file = Path(path) / file
+            file.touch()
+            
+    content = """ 
+        import {BrowserRouter, Routes, Route} from "react-router-dom";
+        import Home from "./Pages/HomePage.jsx";
+        import About from "./Pages/AboutPage.jsx";
+        import Navbar from "./Navbar.jsx";
+
+
+        function App() {
+            return(
+                <>
+                    <BrowserRouter>
+                        <Navbar></Navbar>
+                        <Routes>
+                            <Route path="/" element={<Home />} />
+                            <Route path="/about" element={<About />} />
+                        </Routes>
+                    </BrowserRouter>
+                </>
+            )
+        }
+
+        export default App;
+    """
+    
+    
+    file = Path(path) / "src" / "App.jsx"
+    file.write_text(content, encoding="utf-8")
+
+
+except Exception as e:
+    print(f"\nAn unexpected error occurred: {e}")
+    exit()
+
+
+
