@@ -67,14 +67,14 @@ try:
         folder.mkdir(parents=True, exist_ok=True)
     
     
-    files = [
+    components = [
         "src/Components/Home/Home.css",
         "src/Components/About/About.css",
         "src/Components/Home/Home.jsx",
         "src/Components/About/About.jsx"
     ]
     
-    for file in files:
+    for file in components:
         
         substring = file.rsplit("/", 1)[1]
         name = substring.split(".")[0]
@@ -102,6 +102,60 @@ try:
             file = Path(path) / file
             file.touch()
             
+    
+    pages = [
+        "src/Pages/HomePage.jsx",
+        "src/Pages/AboutPage.jsx"
+    ]
+    
+    for file in pages:
+        substring = file.rsplit("/", 1)[1]
+        component_name = substring.split("Page")[0]
+        
+        content = """
+            import %s from "../Components/%s/%s.jsx";
+
+            function %sF(){
+                return(
+                    <>
+                        <%s />
+                    
+                    </>
+                )
+            }
+
+            export default %sF;
+        """ % (component_name, component_name, component_name, component_name, component_name, component_name)
+        
+        file = Path(path) / file
+        file.write_text(content, encoding="utf-8")
+        
+        
+    content = """
+        import { Link } from "react-router-dom";
+         
+        function Navbar(){
+            return(
+                <>
+                    <nav>
+                        <ul>
+                            <li> <Link to="/">Home</Link> </li>
+                            <li> <Link to="/about">About</Link> </li>
+                        
+                        </ul>
+                    </nav>
+
+                </>
+            )
+            
+        };
+        export default Navbar;
+    """
+    
+    file = Path(path) / "src" / "Navbar.jsx"
+    file.write_text(content, encoding="utf-8")
+    
+    
     content = """ 
         import {BrowserRouter, Routes, Route} from "react-router-dom";
         import Home from "./Pages/HomePage.jsx";
