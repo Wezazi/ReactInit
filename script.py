@@ -59,24 +59,54 @@ try:
     file = Path(path) / "src" / "index.css" 
     file.write_text("")
     
-    folders = [
-        "src/Components",
-        "src/Components/Home",
-        "src/Components/About",
-        "src/Pages",   
-    ]
     
+    #keep in mind that sets are unordered, shouldn't matter though because i will create a seperate set for folder and files
+    folders = set()
+    components = set()
+    pages = set()
+    
+    folders.update(["src/Components", "src/Components/Home", "src/Components/About", "src/Pages"])
+    components.update(["src/Components/Home/Home.css", "src/Components/About/About.css", "src/Components/Home/Home.jsx", "src/Components/About/About.jsx"])
+    pages.update(["src/Pages/HomePage.jsx", "src/Pages/AboutPage.jsx"])
+    
+    print("This script creates 1 css file and 2 jsx files for each component.")
+    print("This script will create 2 components by default, do you want any additional components?")
+    print("1. Yes")
+    print("2. No")
+
+    choice = input("Enter your choice: ").strip().lower()
+
+    if any(word in choice for word in ["1", "yes" ]):
+        print("how many additional components do you want?")
+        choice = input("Enter your choice: ").strip().lower()
+        choice = int(choice)
+        
+        for i in range(choice):
+            component = input("Enter the component name: ").strip()
+            if "." in component:
+                component = component.split(".")[0]
+                
+            
+            
+            
+            cFolder =f"src/Components/{component}"
+            folders.add(cFolder)
+            
+            cFile =f"src/Components/{component}/{component}.jsx"
+            cStyleFile =f"src/Components/{component}/{component}.css"
+            components.add(cFile)
+            components.add(cStyleFile)
+            
+            page =f"src/Pages/{component}Page.jsx"
+            pages.add(page)
+            
+            
+            
+
     for folder in folders:
         folder = Path(path) / folder
         folder.mkdir(parents=True, exist_ok=True)
     
-    
-    components = [
-        "src/Components/Home/Home.css",
-        "src/Components/About/About.css",
-        "src/Components/Home/Home.jsx",
-        "src/Components/About/About.jsx"
-    ]
     
     for file in components:
         
@@ -107,10 +137,9 @@ try:
             file.touch()
             
     
-    pages = [
-        "src/Pages/HomePage.jsx",
-        "src/Pages/AboutPage.jsx"
-    ]
+    imports = ""
+    routes = ""
+    navbar_elements = ""
     
     for file in pages:
         substring = file.rsplit("/", 1)[1]
@@ -134,6 +163,22 @@ try:
         file = Path(path) / file
         file.write_text(content, encoding="utf-8")
         
+        imports += f'import {component_name} from "./Pages/{component_name}Page.jsx";\n'
+        
+        
+        
+        if component_name == "Home":
+            route_path = "/"
+        else:
+            route_path =f"/{component_name.lower()}"
+        
+        
+        routes +=f'<Route path="{route_path}" element={{<{component_name} />}} />\n'
+        
+        navbar_elements +=f'<li><Link to="{route_path}">{component_name}</Link></li>\n'
+        
+        
+        
         
     content = textwrap.dedent("""
         import { Link } from "react-router-dom";
@@ -143,9 +188,7 @@ try:
                 <>
                     <nav>
                         <ul>
-                            <li> <Link to="/">Home</Link> </li>
-                            <li> <Link to="/about">About</Link> </li>
-                        
+                            %s
                         </ul>
                     </nav>
 
@@ -154,7 +197,7 @@ try:
             
         };
         export default Navbar;
-    """)
+    """) % navbar_elements
     
     file = Path(path) / "src" / "Navbar.jsx"
     file.write_text(content, encoding="utf-8")
@@ -162,8 +205,7 @@ try:
     
     content = textwrap.dedent(""" 
         import {BrowserRouter, Routes, Route} from "react-router-dom";
-        import Home from "./Pages/HomePage.jsx";
-        import About from "./Pages/AboutPage.jsx";
+        %s
         import Navbar from "./Navbar.jsx";
 
 
@@ -173,8 +215,7 @@ try:
                     <BrowserRouter>
                         <Navbar></Navbar>
                         <Routes>
-                            <Route path="/" element={<Home />} />
-                            <Route path="/about" element={<About />} />
+                            %s
                         </Routes>
                     </BrowserRouter>
                 </>
@@ -182,7 +223,7 @@ try:
         }
 
         export default App;
-    """)
+    """)% (imports, routes)
     
     
     file = Path(path) / "src" / "App.jsx"
