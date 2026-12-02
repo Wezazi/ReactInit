@@ -1,5 +1,6 @@
 import subprocess
 from pathlib import Path
+import textwrap
 
 project_name = input("enter project name: ").lower()
 command = f"npm create vite@latest {project_name} -- --template react --eslint --no-devtools  --no-immediate --no-interactive" #if you don't want to use powershell.exe, you must replace npm with npm.cmd and use the .split() method
@@ -84,7 +85,7 @@ try:
         if ".jsx" in substring:
             
             #using f interprets return as python code so i will use string placeholders instead
-            content = """
+            content = textwrap.dedent("""
                 import "./%s.css"
 
                 function %s(){
@@ -96,7 +97,7 @@ try:
                 }
 
                 export default %s;
-            """ % (name, name, name, name)
+            """) % (name, name, name, name)
             
             file = Path(path) / file
             file.write_text(content, encoding="utf-8")
@@ -115,7 +116,7 @@ try:
         substring = file.rsplit("/", 1)[1]
         component_name = substring.split("Page")[0]
         
-        content = """
+        content = textwrap.dedent("""
             import %s from "../Components/%s/%s.jsx";
 
             function %sF(){
@@ -128,13 +129,13 @@ try:
             }
 
             export default %sF;
-        """ % (component_name, component_name, component_name, component_name, component_name, component_name)
+        """) % (component_name, component_name, component_name, component_name, component_name, component_name)
         
         file = Path(path) / file
         file.write_text(content, encoding="utf-8")
         
         
-    content = """
+    content = textwrap.dedent("""
         import { Link } from "react-router-dom";
          
         function Navbar(){
@@ -153,13 +154,13 @@ try:
             
         };
         export default Navbar;
-    """
+    """)
     
     file = Path(path) / "src" / "Navbar.jsx"
     file.write_text(content, encoding="utf-8")
     
     
-    content = """ 
+    content = textwrap.dedent(""" 
         import {BrowserRouter, Routes, Route} from "react-router-dom";
         import Home from "./Pages/HomePage.jsx";
         import About from "./Pages/AboutPage.jsx";
@@ -181,7 +182,7 @@ try:
         }
 
         export default App;
-    """
+    """)
     
     
     file = Path(path) / "src" / "App.jsx"
