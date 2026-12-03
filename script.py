@@ -141,6 +141,81 @@ try:
     routes = ""
     navbar_elements = ""
     
+    nav_content = textwrap.dedent("""
+        import { Link } from "react-router-dom";
+         
+        function Navbar(){
+            return(
+                <>
+                    <nav>
+                        <ul>
+                            
+                        </ul>
+                    </nav>
+
+                </>
+            )
+            
+        };
+        export default Navbar;
+    """)
+    
+    nav_line_list = []
+    for line in nav_content.splitlines():
+        nav_line_list.append(line)
+        
+    for index, line in enumerate(nav_content.splitlines()):
+        if "<ul>" in line:
+            nav_start_space = len(line) - len(line.lstrip()) + 4 # + 4 is added after subtraction
+            nav_start_index = index + 1
+            break
+
+
+    for file in pages:
+        substring = file.rsplit("/", 1)[1]
+        component_name = substring.split("Page")[0]
+        imports += f'import {component_name} from "./Pages/{component_name}Page.jsx";\n'
+        
+        
+            
+    
+    
+    app_content = textwrap.dedent(""" 
+        import {BrowserRouter, Routes, Route} from "react-router-dom";
+        %s
+        import Navbar from "./Navbar.jsx";
+
+
+        function App() {
+            return(
+                <>
+                    <BrowserRouter>
+                        <Navbar></Navbar>
+                        <Routes>
+                            
+                        </Routes>
+                    </BrowserRouter>
+                </>
+            )
+        }
+
+        export default App;
+    """)% imports
+    
+    app_line_list = []
+    for line in app_content.splitlines():
+        app_line_list.append(line)
+        
+    
+        
+    for index, line in enumerate(app_content.splitlines()):
+        if "<Routes>" in line:
+            app_start_space = len(line) - len(line.lstrip()) + 4
+            app_start_index = index + 1
+            break
+    
+    
+    
     for file in pages:
         substring = file.rsplit("/", 1)[1]
         component_name = substring.split("Page")[0]
@@ -163,73 +238,27 @@ try:
         file = Path(path) / file
         file.write_text(content, encoding="utf-8")
         
-        imports += f'import {component_name} from "./Pages/{component_name}Page.jsx";\n'
-        
-        
-        
         if component_name == "Home":
             route_path = "/"
         else:
             route_path =f"/{component_name.lower()}"
         
+        navbar_elements += " " * nav_start_space + f'<li><Link to="{route_path}">{component_name}</Link></li>\n'
         
-        routes +=f'<Route path="{route_path}" element={{<{component_name} />}} />\n'
-        
-        navbar_elements +=f'<li><Link to="{route_path}">{component_name}</Link></li>\n'
-        
+        routes += " " * app_start_space + f'<Route path="{route_path}" element={{<{component_name} />}} />\n'
         
         
         
-    content = textwrap.dedent("""
-        import { Link } from "react-router-dom";
-         
-        function Navbar(){
-            return(
-                <>
-                    <nav>
-                        <ul>
-                            %s
-                        </ul>
-                    </nav>
-
-                </>
-            )
-            
-        };
-        export default Navbar;
-    """) % navbar_elements
-    
+    nav_line_list.insert(nav_start_index, navbar_elements)
+    nav_content = "\n".join(nav_line_list)
     file = Path(path) / "src" / "Navbar.jsx"
-    file.write_text(content, encoding="utf-8")
+    file.write_text(nav_content, encoding="utf-8")
     
-    
-    content = textwrap.dedent(""" 
-        import {BrowserRouter, Routes, Route} from "react-router-dom";
-        %s
-        import Navbar from "./Navbar.jsx";
-
-
-        function App() {
-            return(
-                <>
-                    <BrowserRouter>
-                        <Navbar></Navbar>
-                        <Routes>
-                            %s
-                        </Routes>
-                    </BrowserRouter>
-                </>
-            )
-        }
-
-        export default App;
-    """)% (imports, routes)
-    
-    
+    app_line_list.insert(app_start_index, routes)
+    app_content = "\n".join(app_line_list)
     file = Path(path) / "src" / "App.jsx"
-    file.write_text(content, encoding="utf-8")
-
-
+    file.write_text(app_content, encoding="utf-8")
+        
 except Exception as e:
     print(f"\nAn unexpected error occurred: {e}")
     exit()
