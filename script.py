@@ -114,7 +114,7 @@ try:
         name = substring.split(".")[0]
         if ".jsx" in substring:
             
-            #using f interprets return as python code so i will use string placeholders instead
+            #using f requires me to escape every curly bracket so i will use string placeholders instead
             content = textwrap.dedent("""
                 import "./%s.css"
 
@@ -166,7 +166,7 @@ try:
         
     for index, line in enumerate(nav_content.splitlines()):
         if "<ul>" in line:
-            nav_start_space = len(line) - len(line.lstrip()) + 4 # + 4 is added after subtraction
+            nav_start_space = len(line) - len(line.lstrip()) + 4 # + 4 is added after subtraction so same as len(line) + 4 - len(line.lstrip())
             nav_start_index = index + 1
             break
 
@@ -268,3 +268,5 @@ print("\nScript ran successfully")
 print("If you delete your project, you won't be able to run this script in the same folder again") #Not sure why this happens though, it just fails silently
 
 print(f"\nIn the terminal, type cd {project_name} and then npm run dev")
+
+#tried adjust naming convention to match the python but alot of the variables are still camelcase, im too lazy to change them
