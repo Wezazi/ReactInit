@@ -88,7 +88,7 @@ try:
                 
             
             
-            
+            component = component.capitalize()
             cFolder =f"src/Components/{component}"
             folders.add(cFolder)
             
